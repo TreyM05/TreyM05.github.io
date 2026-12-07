@@ -1,61 +1,709 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-<style type="text/css">
-    @font-face { font-family: LastChristmas; src: url('LastChristmas-Regular_PERSONAL_USE_ONLY.otf'); }
-    @font-face { font-family: Dafora; src: url('Dafora.ttf'); }
-    body {
-    background-color:darkrose;
-    background-repeat: no-repeat;
-    background: radial-gradient(
-    circle at center,
-    #FFFCFC 0%,
-    #FFF5F9 70%,
-    #FFEBF3 100%
-  );
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trey's Christmas List</title>
+    <style>
+        @font-face {
+          font-family: LastChristmas;
+          src: url('LastChristmas-Regular_PERSONAL_USE_ONLY.otf');
+        }
 
-    ul {
-        list-style-type: none; /* Changes bullets to squares */
-    }
+        @font-face {
+          font-family: Dafora;
+          src: url('Dafora.ttf');
+        }
 
-    h1 {
-        font-family: LastChristmas;
-        background: linear-gradient(to bottom, #FF7D8B, #C4418D);
+        body {
+          min-height: 100vh;
+          margin: 0;
+          padding: 8px;
+          box-sizing: border-box;
+          background: radial-gradient(circle at center, #bf3636 0%, #961515 70%, #4f0000 100%) no-repeat;
+          text-align: center;
+        }
 
-        -webkit-background-clip: text;
-        background-clip: text;
+        h1,
+        p {
+          line-height: 1.4;
+          padding: 0.2em 0.3em;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          color: transparent;
+        }
 
-        -webkit-text-fill-color: transparent;
-        color: transparent
-    }
-    p {
-        margin: 0;
-        margin-bottom: 10px;
+        h1 {
+          margin: 0;
+          font-family: LastChristmas, cursive;
+          font-size: 500%;
+          background-image: linear-gradient(to bottom,
+            #f7dc87 20%, #fffbe6 38%, #d4a23f 50%,
+            #8a5a12 58%, #c89530 68%, #f7dc87 80%, #a87420 100%);
+          filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+        }
 
-         background: linear-gradient(to bottom, #CF5370, #FF94A4);
+        p {
+          margin: 0 0 10px;
+          font-family: Dafora, cursive;
+          font-size: 400%;
+          background-image: linear-gradient(to bottom, #cf5370, #ff94a4);
+        }
 
-        -webkit-background-clip: text;
-        background-clip: text;
+        /* Cards flow down in columns, so a short card never leaves a gap
+           under it. The browser picks how many columns fit the screen. */
+        .wish-list {
+          list-style-type: none; /* Removes bullets */
+          margin: 1.5em auto 0;
+          padding: 0;
+          max-width: 1000px;
+          column-width: 280px;
+          column-gap: 24px;
+        }
 
-        -webkit-text-fill-color: transparent;
-        color: transparent
-    }
-}
-</style>
-<title>Be My Valentine??</title>
+        .wish-list li {
+          position: relative;
+          break-inside: avoid;                /* never split a card between columns */
+          -webkit-column-break-inside: avoid;
+          margin-bottom: 24px;                /* space between cards */
+          padding: 48px 40px 40px; /* leaves room for the wreath */
+        }
+
+        /* Dark card background, kept inside the wreath.
+           The 16px matches INSET in the wreath script. */
+        .wish-list li::before {
+          content: '';
+          position: absolute;
+          z-index: 0;
+          inset: 16px;
+          border-radius: 26px;
+          background: rgba(0, 0, 0, 0.25);
+        }
+
+        .wish-list li:hover::before {
+          background: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Wreath drawn around each card by the script at the bottom */
+        .wreath {
+          position: absolute;
+          z-index: 0; /* behind the card's text and checkbox */
+          top: 0;
+          left: 0;
+          overflow: visible;
+          pointer-events: none;
+        }
+
+        .wish-list img {
+          display: block;
+          width: 100%;
+          height: auto;        /* keeps each picture's own proportions */
+          max-height: 320px;   /* stops very tall pictures from making huge cards */
+          object-fit: contain; /* shows the whole picture, never crops */
+          border-radius: 8px;
+        }
+
+        .wish-list h2 {
+          margin: 10px 0 6px;
+          font-family: LastChristmas, cursive;
+          font-size: 150%;
+          font-weight: normal;
+          color: #fff3d6;
+        }
+
+        .wish-list dl {
+          margin: 0;
+          text-align: left;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 95%;
+          color: #fff3d6;
+        }
+
+        .wish-list .detail {
+          display: flex;
+          font-family: Dafora, cursive;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 4px 0;
+          border-top: 1px solid rgba(212, 162, 63, 0.4);
+        }
+
+        .wish-list dt {
+          color: #f7dc87; /* gold label */
+        }
+
+        .wish-list dd {
+          margin: 0;
+          text-align: right;
+        }
+
+        .wish-list a {
+          display: block;       /* makes the whole card clickable */
+          padding: 4px;
+          color: inherit;
+          text-decoration: none;
+          border-radius: 10px;
+        }
+
+        .wish-list a:focus-visible {
+          outline: 3px solid #f7dc87;
+        }
+
+        /* "Mark as bought" checkbox */
+        .card-body {
+          position: relative;
+          z-index: 1; /* above the wreath */
+        }
+
+        .bought-label {
+          position: relative;
+          z-index: 1; /* above the wreath */
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 0 4px 4px;
+          font-family: Dafora, cursive;
+          color: #fff3d6;
+          cursor: pointer;
+        }
+
+        .bought-box {
+          width: 20px;
+          height: 20px;
+          margin: 0;
+          accent-color: #d4a23f;
+          cursor: pointer;
+        }
+
+        /* "Purchased" banner, hidden until the box is checked */
+        .purchased-banner {
+          display: none;
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%) rotate(-8deg);
+          padding: 8px 24px;
+          background: rgba(0, 0, 0, 0.8);
+          border: 2px solid #f7dc87;
+          border-radius: 8px;
+          font-family: Dafora, cursive;
+          font-size: 180%;
+          color: #f7dc87;
+          white-space: nowrap;
+          pointer-events: none; /* clicks pass through to the link */
+        }
+
+        /* Bought state */
+        .wish-list li:has(.bought-box:checked)::before {
+          background: rgba(0, 0, 0, 0.4);
+        }
+
+        .wish-list li:has(.bought-box:checked) .wreath {
+          filter: grayscale(1);
+          opacity: 0.5;
+        }
+
+        .wish-list li:has(.bought-box:checked) .card-body a {
+          filter: grayscale(1);
+          opacity: 0.45;
+        }
+
+        .wish-list li:has(.bought-box:checked) .purchased-banner {
+          display: block;
+        }
+    </style>
 </head>
 <body>
-  <h1 style="color: pink; text-align:center; font-size:500%;" >To Anna Marie Martin...</h1>
+<h1>Trey's Christmas List</h1>
 
-  <p style="color: white; text-align:center; font-family: Dafora; font-size:400%;">
-      Will You Be My Valentine?
-  </p>
- <h2 style="text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8); color: white; text-align:center; font-family: Dafora; font-size:250%;">
+<ul class="wish-list">
+    <li>
+        <div class="card-body">
+            <a href="https://shop.jaguars.com/mens-nike-trevor-lawrence-natural-jacksonville-jaguars-2026-rivalries-collection-stitched-limited-jersey/p-6899335696366615116+z-8-3378385657?_ref=p-DLP:m-GRID:i-r0c0:po-0&amp;sku=1010177088" target="_blank" rel="noopener">
+                <img src="trevor%20jersey.png">
+                <h2>Trevor Lawrence Jersey</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$169</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://shop.tiktok.com/us/pdp/fifine-k688-podcast-mikrofon-stander-xlr-usb-dynamisch/1731797686565835048" target="_blank" rel="noopener">
+                <img src="mic.png">
+                <h2>Fifine Microphone</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$92</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://stockx.com/onitsuka-tiger-mexico-66-birch-peacoat?country=US&amp;currencyCode=USD&amp;size=8.5&amp;size-conversion=us+m" target="_blank" rel="noopener">
+                <img src="oni%20tiger.png">
+                <h2>Onitsuka Tiger Mexico</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$94</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>8.5M</dd></div>
+                    <div class="detail"><dt>Colorway</dt><dd>Birch Peacoat</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.abercrombie.com/shop/us/p/pleated-baggy-trouser-63340372?categoryId=12202&faceout=model&seq=31&gridProductPosition=167" target="_blank" rel="noopener">
+                <img src="trouser.png">
+                <h2>Menswear Baggy Trouser</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$95</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>29W 30L</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Charcoal Stripe</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.abercrombie.com/shop/us/p/vegan-leather-bomber-jacket-63480319?categoryId=12202&faceout=life&seq=01&gridProductPosition=30" target="_blank" rel="noopener">
+                <img src="leather.png">
+                <h2>Faux Leather Bomber Jacket</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$99</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Brown</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.abercrombie.com/shop/us/p/baggy-jean-61958834?faceout=model&seq=08&gridProductPosition=62" target="_blank" rel="noopener">
+                <img src="jeans.png">
+                <h2>Baggy Jean</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$90</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>29W 30L</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Cream</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.hollisterco.com/shop/us/p/hollister-feel-good-ultra-baggy-sweatpants-63775820?categoryId=12551&faceout=life&seq=03&afsource=social+proofing&gridProductPosition=3" target="_blank" rel="noopener">
+                <img src="sweats.png">
+                <h2>Feel Good Ultra Baggy Sweatpants</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$35</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Black</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.hollisterco.com/shop/us/p/boxy-zip-up-hoodie-59033530?categoryId=12551&faceout=model&seq=72&gridProductPosition=22" target="_blank" rel="noopener">
+                <img src="leopard.png">
+                <h2>Boxy Zip-Up Hoodie</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$35</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Leopard Print</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.zappos.com/p/mens-cole-haan-pinch-penny-black/product/7322473/color/3?ref=pd_detail-v2-1-sims_cv" target="_blank" rel="noopener">
+                <img src="loafers.png">
+                <h2>Pinch Penny Loafers</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$130</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>8.5M</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Black</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.crapeyewear.com/products/the-lucid-blur-black-bioacetate-polarized-sunglasses" target="_blank" rel="noopener">
+                <img src="glasses.png">
+                <h2>Lucid Blur Sunglasses</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$119</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Black Bio</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.etsy.com/listing/1269974725/pearl-necklace-for-men-8mm-or-6mm-pearls?gpla=1&gao=1&utm_source=google&utm_medium=cpc&utm_campaign=shopping_us_ps-b-jewelry&utm_custom1=_k_Cj0KCQiAic_YBhDZARIsAK9OqTvLccIvvHDlKjR_97871ioLgfOzMzzMYF_ZnddbHQTJ9_HZoiu8jHoaAqGnEALw_wcB_k_&utm_content=go_22198874068_173139477286_731770117856_pla-295491029933_c__1269974725_104930331&utm_custom2=22198874068&variation0=3130500233&variation1=3130500191" target="_blank" rel="noopener">
+                <img src="pearls.png">
+                <h2>Pearl Necklace</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$36</dd></div>
+                    <div class="detail"><dt>Color &amp; Chain Finish</dt><dd>White on Gold</dd></div>
+                    <div class="detail"><dt>Length &amp; Pearl Size</dt><dd>20" w/ 6mm Pearls</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.amazon.com/GameSir-Controller-Xbox-Windows-Joysticks-X/dp/B0D8KXMCTC?crid=1UCWRREQR4P4H&dib=eyJ2IjoiMSJ9.jtjd3C11I-dT6h0YAf4_M0FZEcuiP34M5t5HqcpwH3duNrnvSuTi3AEzGCdpxHms1Ll75gZ-0d4fs1GsSRne0WG-FNho2TSI1CK7QqU3RbP6fKdjimpeVLvFSwm8T2iEoy250zRN9488s87qO9W9JdycWOtfOw1mI_Po4suVV_tMQmIUwg5yJ3_GDsuunfyKNtXzY_KLbMvKN63r6bL9dy5YT9_eoSBv2Txw157A51Q.GZ-AOSoS0fXnV1aGaKwwvOe4MKDrr_9f3dLmAwV_hi4&dib_tag=se&keywords=gamesir&qid=1796503312&sprefix=gamesir%2Caps%2C170&sr=8-3&th=1" target="_blank" rel="noopener">
+                <img src="xbox.png">
+                <h2>Gamesir Xbox Controller</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$45</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Orange</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://arcteryx.com/us/en/shop/bird-head-toque?colour=1820" target="_blank" rel="noopener">
+                <img src="arc.png">
+                <h2>Bird Head Toque</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$60</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Orca</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.hollisterco.com/shop/us/p/zip-up-logo-graphic-hoodie-63995819?categoryId=12556&faceout=life&seq=04&gridProductPosition=3" target="_blank" rel="noopener">
+                <img src="redzip.png">
+                <h2>Zip-Up Logo Graphic Hoodie</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$42</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Dark Red</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.hollisterco.com/shop/us/p/relaxed-long-sleeve-tokyo-graphic-tee-63617445?categoryId=16398&faceout=model&seq=03&gridProductPosition=65" target="_blank" rel="noopener">
+                <img src="tokyo.png">
+                <h2>Relaxed Long-Sleeve Graphic Tee</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$28</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Cream</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www2.hm.com/en_us/productpage.1274615006.html" target="_blank" rel="noopener">
+                <img src="jorts.png">
+                <h2>Baggy Denim Shorts</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$40</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>29 (or 30)</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Gray</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www2.hm.com/en_us/productpage.1380998001.html" target="_blank" rel="noopener">
+                <img src="longshorts.png">
+                <h2>Loose-Fit Cotton Sweatshorts</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$30</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Light Gray</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www2.hm.com/en_us/productpage.1374242001.html" target="_blank" rel="noopener">
+                <img src="blackshorts.png">
+                <h2>Ulra-Soft Sweatshorts</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$30</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Black</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://shop.tiktok.com/us/pdp/death-note-anime-tee-y2k-grunge-aesthetic-unisex-cotton-t-shirt/1731564008576422875?source=ecommerce_searchresult&enter_method=feed_list_search_word&first_entrance=google&first_entrance_position=page_header_cart&first_entrance_tt_scene=seo&btm_pre=a18064.b62519.c89434.d59008_i18&btm_pre_show_id=2cff8809-7437-4daa-b136-b5af816c5e31&btm_transfer_id=bce44826-bc55-41a7-a3f3-77b97c452e5c&btm_ppre=a18064.b62519.c85593.d73246" target="_blank" rel="noopener">
+                <img src="L.png">
+                <h2>Death Note Tee</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$13</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>Small</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>White</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://shop.tiktok.com/us/pdp/credit-card-decal-by-pixielabz-holographic-hunter-license-design/1729431771176669547" target="_blank" rel="noopener">
+                <img src="hxh.png">
+                <h2>Hunter License Card Decal</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$17</dd></div>
+                    <div class="detail"><dt>Type</dt><dd>Hunter License</dd></div>
+                    <div class="detail"><dt>Card Layout</dt><dd>Small Chip</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+    <li>
+        <div class="card-body">
+            <a href="https://www.ugg.com/men-slippers/neuman/1113631.html" target="_blank" rel="noopener">
+                <img src="ugg.png">
+                <h2>Neuman Ugg Slipper</h2>
+                <dl>
+                    <div class="detail"><dt>Price</dt><dd>$130</dd></div>
+                    <div class="detail"><dt>Color</dt><dd>Chestnut</dd></div>
+                    <div class="detail"><dt>Size</dt><dd>9</dd></div>
+                </dl>
+            </a>
+            <div class="purchased-banner">Purchased</div>
+        </div>
+        <label class="bought-label"><input type="checkbox" class="bought-box"> Mark as bought</label>
+    </li>
+</ul>
 
- </h2>
+<script>
+    // Draws a holly wreath with a red bow around each card, sized to fit the card.
+    (function () {
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+      var INSET = 16;   // distance from the card edge to the middle of the wreath
+      var RADIUS = 26;  // roundness of the wreath's corners
+      var STEP = 9;     // spacing between leaves (smaller = fuller wreath)
+      var DARK = ['#14502a', '#1b5e30', '#0f4423'];
+      var MID = ['#277a3c', '#2e8b45', '#23703a'];
+      var LIGHT = ['#3aa356', '#46b564', '#34994f'];
 
+      // Repeatable "random" numbers, so the wreath looks the same on every redraw
+      function rand(n) {
+        var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+        return x - Math.floor(x);
+      }
+
+      // A rounded-rectangle path: at(s) gives the position and direction
+      // after travelling a distance s clockwise from the top edge.
+      function makePath(w, h) {
+        var x0 = INSET, y0 = INSET, x1 = w - INSET, y1 = h - INSET;
+        var r = Math.min(RADIUS, (x1 - x0) / 2, (y1 - y0) / 2);
+        var W = x1 - x0 - 2 * r, H = y1 - y0 - 2 * r, arc = Math.PI * r / 2;
+        var total = 2 * W + 2 * H + 4 * arc;
+
+        function at(s) {
+          var t;
+          s = ((s % total) + total) % total;
+          if (s < W) return { x: x0 + r + s, y: y0, a: 0 };
+          s -= W;
+          if (s < arc) { t = s / r; return { x: x1 - r + r * Math.sin(t), y: y0 + r - r * Math.cos(t), a: t }; }
+          s -= arc;
+          if (s < H) return { x: x1, y: y0 + r + s, a: Math.PI / 2 };
+          s -= H;
+          if (s < arc) { t = s / r; return { x: x1 - r + r * Math.cos(t), y: y1 - r + r * Math.sin(t), a: Math.PI / 2 + t }; }
+          s -= arc;
+          if (s < W) return { x: x1 - r - s, y: y1, a: Math.PI };
+          s -= W;
+          if (s < arc) { t = s / r; return { x: x0 + r - r * Math.sin(t), y: y1 - r + r * Math.cos(t), a: Math.PI + t }; }
+          s -= arc;
+          if (s < H) return { x: x0, y: y1 - r - s, a: 1.5 * Math.PI };
+          s -= H;
+          t = s / r;
+          return { x: x0 + r - r * Math.cos(t), y: y0 + r - r * Math.sin(t), a: 1.5 * Math.PI + t };
+        }
+        return { at: at, total: total };
+      }
+
+      function leaf(x, y, deg, scale, fill) {
+        return '<path d="M0,0 C4,-5.5 14,-5.5 19,0 C14,5.5 4,5.5 0,0Z" fill="' + fill +
+          '" stroke="rgba(0,0,0,0.3)" stroke-width="0.6" transform="translate(' +
+          x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + deg.toFixed(1) +
+          ') scale(' + scale.toFixed(2) + ')"/>';
+      }
+
+      function berry(x, y) {
+        return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) +
+          '" r="3.6" fill="#c8102e" stroke="#7d0c1f" stroke-width="0.6"/>' +
+          '<circle cx="' + (x - 1).toFixed(1) + '" cy="' + (y - 1.2).toFixed(1) +
+          '" r="1" fill="#ff8a8a"/>';
+      }
+
+      function bow(cx, cy) {
+        return '<g transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) +
+          ')" fill="#c8102e" stroke="#7d0c1f" stroke-width="1">' +
+          '<path d="M-2,4 L-10,16 L-5,14 L-3,19 L2,6Z"/>' +
+          '<path d="M2,4 L10,16 L5,14 L3,19 L-2,6Z"/>' +
+          '<path d="M0,0 C-8,-18 -30,-16 -27,-2 C-26,10 -8,8 0,0Z"/>' +
+          '<path d="M0,0 C8,-18 30,-16 27,-2 C26,10 8,8 0,0Z"/>' +
+          '<circle r="5.5"/></g>';
+      }
+
+      function draw(li, svg) {
+        var w = li.offsetWidth, h = li.offsetHeight;
+        if (!w || !h) return;
+
+        var p = makePath(w, h);
+        var n = Math.floor(p.total / STEP);
+        var out = [], i, pt, deg;
+
+        svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+
+        // Layer 1: dark leaves angled toward the inside of the wreath
+        for (i = 0; i < n; i++) {
+          pt = p.at(i * STEP);
+          deg = pt.a * 180 / Math.PI + 32 + rand(i) * 10;
+          out.push(leaf(pt.x, pt.y, deg, 0.95 + rand(i + 50) * 0.25, DARK[i % 3]));
+        }
+        // Layer 2: medium leaves angled toward the outside
+        for (i = 0; i < n; i++) {
+          pt = p.at(i * STEP + STEP / 2);
+          deg = pt.a * 180 / Math.PI - 32 - rand(i + 100) * 10;
+          out.push(leaf(pt.x, pt.y, deg, 0.95 + rand(i + 150) * 0.25, MID[i % 3]));
+        }
+        // Layer 3: light leaves along the middle
+        for (i = 0; i < n; i += 2) {
+          pt = p.at(i * STEP + STEP / 4);
+          deg = pt.a * 180 / Math.PI + (rand(i + 200) - 0.5) * 24;
+          out.push(leaf(pt.x, pt.y, deg, 0.85 + rand(i + 250) * 0.2, LIGHT[i % 3]));
+        }
+        // Red berry clusters, skipping the spot where the bow goes
+        for (i = 0; i * 64 + 20 < p.total; i++) {
+          pt = p.at(i * 64 + 20);
+          if (Math.abs(pt.x - w / 2) < 30 && pt.y < h / 2) continue;
+          out.push(berry(pt.x, pt.y) + berry(pt.x + 5, pt.y - 2) + berry(pt.x - 3, pt.y + 4.5));
+        }
+        out.push(bow(w / 2, INSET));
+
+        svg.innerHTML = out.join('');
+      }
+
+      document.querySelectorAll('.wish-list li').forEach(function (li) {
+        var svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('class', 'wreath');
+        svg.setAttribute('aria-hidden', 'true');
+        li.insertBefore(svg, li.firstChild);
+
+        if (window.ResizeObserver) {
+          new ResizeObserver(function () { draw(li, svg); }).observe(li);
+        } else {
+          draw(li, svg);
+        }
+      });
+    })();
+</script>
+
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getDatabase, ref, onValue, set, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    // Firebase project settings
+    const firebaseConfig = {
+      apiKey: "AIzaSyDW-F2UlO9cDeq8sxMWXckJyUExrOcLpIw",
+      authDomain: "christmas-list-f88b0.firebaseapp.com",
+      databaseURL: "https://christmas-list-f88b0-default-rtdb.firebaseio.com",
+      projectId: "christmas-list-f88b0",
+      storageBucket: "christmas-list-f88b0.firebasestorage.app",
+      messagingSenderId: "1005802103132",
+      appId: "1:1005802103132:web:33a24413af824a4557e199",
+      measurementId: "G-F97CH84TGP"
+    };
+
+    // Items are matched by their <h2> name, so keep names unique.
+    // Renaming an item makes it count as a new, unchecked item.
+    const slug = (text) => text.toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    const items = Array.from(document.querySelectorAll('.wish-list li')).map((li) => ({
+      box: li.querySelector('.bought-box'),
+      id: slug(li.querySelector('h2').textContent)
+    }));
+
+    if (firebaseConfig.databaseURL.includes('YOUR-PROJECT')) {
+      console.warn('Firebase is not set up yet, so checkmarks will not be saved or shared.');
+    } else {
+      const db = getDatabase(initializeApp(firebaseConfig));
+
+      // Update every checkbox whenever the shared data changes (live, for everyone)
+      onValue(ref(db, 'bought'), (snapshot) => {
+        const bought = snapshot.val() || {};
+        items.forEach(({ box, id }) => { box.checked = bought[id] === true; });
+      });
+
+      // Save a change when someone checks or unchecks a box
+      items.forEach(({ box, id }) => {
+        box.addEventListener('change', () => {
+          const itemRef = ref(db, 'bought/' + id);
+          const save = box.checked ? set(itemRef, true) : remove(itemRef);
+          save.catch((error) => console.error('Could not save:', error));
+        });
+      });
+    }
+</script>
 </body>
 </html>
